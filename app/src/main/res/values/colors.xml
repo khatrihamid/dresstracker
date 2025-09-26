@@ -1,0 +1,8 @@
+<resources>
+    <!-- Essential Colors -->
+    <color name="primaryColor">#0369A1</color>
+    <color name="secondaryColor">#10B981</color>
+    <color name="backgroundColor">#F1F5F9</color>
+    <color name="surfaceColor">#FFFFFF</color>
+    <color name="onSurfaceColor">#0F172A</color>
+</resources>
