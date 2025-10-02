@@ -14,8 +14,8 @@ import com.hamid.satindress.data.entities.*
         LossRecord::class,
         Sale::class,
         Payment::class,
-        Receipt::class
-    ],
+        Receipt::class,
+               ],
     version = 1,
     exportSchema = false
 )
@@ -29,3 +29,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun paymentDao(): PaymentDao
     abstract fun receiptDao(): ReceiptDao
 }
+
+
+
+

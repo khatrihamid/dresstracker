@@ -12,3 +12,4 @@ data class LossRecord(
     val lossMeters: Double,
     val reason: String
 )
+

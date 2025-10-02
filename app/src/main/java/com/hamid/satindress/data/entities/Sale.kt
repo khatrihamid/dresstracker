@@ -14,3 +14,4 @@ data class Sale(
     val totalAmount: Double,
     val status: String // "PENDING" or "RECEIVED"
 )
+

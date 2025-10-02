@@ -13,3 +13,4 @@ data class CreatedSet(
     val leftoverMetersAfterCreation: Double,
     val createdDate: Long
 )
+

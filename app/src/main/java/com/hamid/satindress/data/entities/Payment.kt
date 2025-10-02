@@ -14,3 +14,4 @@ data class Payment(
     val mode: String,  // "CASH", "UPI", etc
     val notes: String? = null
 )
+

@@ -14,3 +14,4 @@ data class ClothBatch(
     val totalCost: Double,
     val paymentStatus: String // "PAID" or "PENDING"
 )
+

@@ -11,3 +11,4 @@ data class SetTemplate(
     val metersPerSet: Double,
     val partsDescription: String? = null
 )
+
