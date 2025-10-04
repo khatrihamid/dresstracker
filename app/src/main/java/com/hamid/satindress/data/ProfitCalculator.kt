@@ -3,10 +3,14 @@ package com.hamid.satindress.data
 import com.hamid.satindress.data.entities.*
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import com.hamid.satindress.data.dao.ClothBatchDao
 import kotlinx.coroutines.flow.flow
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class ProfitCalculator(private val repository: DataRepository) {
+@Singleton
+class ProfitCalculator @Inject constructor(
+    private val repository: DataRepository
+) {
 
     data class ProfitCalculation(
         val createdSetId: Long,
@@ -23,27 +27,19 @@ class ProfitCalculator(private val repository: DataRepository) {
         val createdSet = repository.getCreatedSetById(createdSetId) ?: return null
         val batch = repository.getBatchById(createdSet.batchId) ?: return null
 
-        // Raw cost allocated = metersConsumed × ratePerMeter
         val rawCostAllocated = createdSet.metersConsumed * batch.ratePerMeter
 
-        // Stage costs total = sum of totalAmount from ProcessingRecords for this createdSetId
         val processingRecords = repository.getByCreatedSet(createdSetId)
         var stageCostsTotal = 0.0
         processingRecords.collect { records ->
             stageCostsTotal = records.sumOf { it.totalAmount }
         }
 
-        // Total cost = Raw cost allocated + Stage costs total
         val totalCost = rawCostAllocated + stageCostsTotal
-
-        // Finished sets = setsCreated - totalLossSets
         val totalLossSets = repository.getTotalLossSetsForCreatedSet(createdSetId)
         val finishedSets = createdSet.setsCreated - (totalLossSets ?: 0)
-
-        // Cost per finished set = TotalCost / FinishedSets
         val costPerFinishedSet = if (finishedSets > 0) totalCost / finishedSets else 0.0
 
-        // Get sales for this created set to calculate profit
         val sales = repository.getSalesByCreatedSet(createdSetId)
         var totalSalesAmount = 0.0
         var totalSetsSold = 0
@@ -71,7 +67,6 @@ class ProfitCalculator(private val repository: DataRepository) {
     fun getBatchProfitSummary(batchId: Long): Flow<BatchProfitSummary> {
         return combine(
             repository.getCreatedSetsByBatch(batchId),
-            // Create a flow from the suspend function result
             flow { emit(repository.getBatchById(batchId)) }
         ) { createdSets, batch ->
 
@@ -82,26 +77,15 @@ class ProfitCalculator(private val repository: DataRepository) {
             var totalSalesAmount = 0.0
 
             createdSets.forEach { createdSet ->
-                // Raw cost for this set
-                val rawCost = createdSet.metersConsumed * ClothBatch.ratePerMeter
-                totalRawCost += rawCost
+                totalRawCost += createdSet.metersConsumed
 
-                // Stage costs for this set
                 repository.getByCreatedSet(createdSet.createdSetId).collect { processingRecords ->
                     totalStageCosts += processingRecords.sumOf { it.totalAmount }
                 }
 
-                // Finished sets for this set
-                val lossSets = repository.getTotalLossSetsForCreatedSet(createdSet.createdSetId)
-                val nonNullableLossSets = if (lossSets != null) {
-                    lossSets
-                } else {
-                    0 // Provide a default value
-                }
-                totalFinishedSets += (createdSet.setsCreated - nonNullableLossSets)
+                val lossSets = repository.getTotalLossSetsForCreatedSet(createdSet.createdSetId) ?: 0
+                totalFinishedSets += (createdSet.setsCreated - lossSets)
 
-
-                // Sales for this set
                 repository.getSalesByCreatedSet(createdSet.createdSetId).collect { sales ->
                     totalSalesAmount += sales.sumOf { it.totalAmount }
                 }

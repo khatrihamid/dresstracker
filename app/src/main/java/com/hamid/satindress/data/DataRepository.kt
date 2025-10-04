@@ -2,8 +2,13 @@ package com.hamid.satindress.data
 
 import com.hamid.satindress.data.entities.*
 import kotlinx.coroutines.flow.Flow
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class DataRepository(private val db: AppDatabase) {
+@Singleton
+class DataRepository @Inject constructor(
+    private val db: AppDatabase
+) {
 
     // ClothBatch operations
     fun getAllBatches(): Flow<List<ClothBatch>> = db.clothBatchDao().getAllBatches()
@@ -38,6 +43,8 @@ class DataRepository(private val db: AppDatabase) {
     fun getByCreatedSet(createdSetId: Long) = db.processingDao().getByCreatedSet(createdSetId)
     suspend fun getTotalSentForStage(csId: Long, stage: String) = db.processingDao().totalSentForStage(csId, stage)
     suspend fun getProcessingById(id: Long) = db.processingDao().getById(id)
+    fun getCompletedProcessing(): Flow<List<ProcessingRecord>> = db.processingDao().getCompletedProcessing()
+    fun getCompletedByWorker(workerName: String) = db.processingDao().getCompletedByWorker(workerName)
 
     // Loss operations
     fun getAllLosses(): Flow<List<LossRecord>> = db.lossDao().getAllLosses()
@@ -77,6 +84,3 @@ class DataRepository(private val db: AppDatabase) {
     fun getReceiptsByPartyName(partyName: String) = db.receiptDao().getReceiptsByPartyName(partyName)
     suspend fun getReceiptById(id: Long) = db.receiptDao().getById(id)
 }
-
-
-

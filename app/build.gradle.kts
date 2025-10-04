@@ -1,39 +1,39 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
-    alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
-    id("com.google.dagger.hilt.android") // Hilt plugin moved up
-    alias(libs.plugins.ksp)
-    alias(libs.plugins.kotlin.compose)
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+    id("com.google.devtools.ksp")
+    id("com.google.dagger.hilt.android")
 }
 
 android {
     namespace = "com.hamid.satindress"
-    compileSdk = 36
+    compileSdk = 34
 
     defaultConfig {
         applicationId = "com.hamid.satindress"
-        minSdk = 31  // Android 12 (API 31)
-        targetSdk = 35  // Android 15 (API 35)
+        minSdk = 31
+        targetSdk = 35
         versionCode = 1
         versionName = "1.0"
     }
-    kotlinOptions {
-        freeCompilerArgs += listOf("-opt-in=androidx.compose.material3.ExperimentalMaterial3Api")
-    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
+    kotlin {
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
+        }
     }
 
     buildFeatures {
         compose = true
     }
-
-    // composeOptions block is removed as kotlin-compose plugin handles this.
 
     packaging {
         resources {
@@ -43,30 +43,42 @@ android {
 }
 
 dependencies {
-    // Compose BOM for consistent versions - using alias from libs.versions.toml
-    implementation(platform(libs.androidx.compose.bom))
-    implementation("androidx.appcompat:appcompat:1.7.1")
-    implementation(libs.androidx.compose.ui)
-    implementation(libs.androidx.compose.material3)
-    implementation(libs.androidx.compose.ui.tooling.preview)
-    debugImplementation(libs.androidx.compose.ui.tooling)
-    implementation("com.google.dagger:hilt-android:2.57.2") // Use the same version as in settings.gradle.kts
-    ksp("com.google.dagger:hilt-compiler:2.57.2") //
-    // Using aliases from libs.versions.toml
-    implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.lifecycle.runtime.ktx)
+    // --- Compose Platform BOM ---
+    implementation(platform("androidx.compose:compose-bom:2025.01.00"))
 
-    // Lifecycle ViewModel Compose
-    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    // --- Core Android & Compose UI ---
+    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("androidx.activity:activity-compose:1.9.2")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.5")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.5")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.compose.material3:material3")
+    debugImplementation("androidx.compose.ui:ui-tooling")
 
-    // Room
-    implementation("androidx.room:room-runtime:2.8.1")
-    ksp("androidx.room:room-compiler:2.8.1")
-    implementation("androidx.room:room-ktx:2.8.1")
+    // --- Hilt (Dependency Injection) ---
+    implementation("com.google.dagger:hilt-android:2.51.1")
+    ksp("com.google.dagger:hilt-compiler:2.51.1")
+    implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
 
-    // Coroutines
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    // --- Room (Database) ---
+    implementation("androidx.room:room-runtime:2.6.1")
+    implementation("androidx.room:room-ktx:2.6.1")
+    ksp("androidx.room:room-compiler:2.6.1")
 
-    // Optional: Material icons
-    implementation("androidx.compose.material:material-icons-extended:1.7.8")
+    // --- Coroutines ---
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+
+    // --- JavaPoet fix (required by Dagger/Hilt) ---
+    implementation("com.squareup:javapoet:1.13.0")
+
+    // --- Optional: Material icons ---
+    implementation("androidx.compose.material:material-icons-extended")
+}
+
+configurations.all {
+    resolutionStrategy {
+        force("com.squareup:javapoet:1.13.0")
+    }
 }

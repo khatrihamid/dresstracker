@@ -3,6 +3,7 @@ package com.hamid.satindress.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hamid.satindress.data.DataRepository
+import com.hamid.satindress.data.dao.ProcessingDao
 import com.hamid.satindress.data.entities.ProcessingRecord
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
@@ -38,12 +39,14 @@ class ProcessingViewModel @Inject constructor(
             initialValue = emptyList()
         )
 
+
     val completedProcessing: StateFlow<List<ProcessingRecord>> = repository.getCompletedProcessing()
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
+
 
     fun startProcessing(record: ProcessingRecord) {
         viewModelScope.launch {

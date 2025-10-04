@@ -24,13 +24,14 @@ class PurchaseViewModel @Inject constructor(
             initialValue = emptyList()
         )
 
-    val clothTypes: StateFlow<List<String>> = repository.getAllClothTypes()
-        .asFlow()
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = emptyList()
-        )
+    val clothTypes: StateFlow<List<String>> = flow {
+        emit(repository.getAllClothTypes())
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = emptyList()
+    )
+
 
     fun addBatch(batch: ClothBatch) {
         viewModelScope.launch {

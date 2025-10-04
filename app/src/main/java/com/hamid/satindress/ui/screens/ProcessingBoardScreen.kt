@@ -20,6 +20,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import java.text.SimpleDateFormat
 import java.util.*
 
+
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProcessingBoardScreen(
@@ -88,7 +90,7 @@ fun ProcessingColumn(
 ) {
     Column(
         modifier = Modifier
-            .weight(1f)
+
             .background(
                 color = color.copy(alpha = 0.1f),
                 shape = MaterialTheme.shapes.medium

@@ -27,7 +27,7 @@ fun ReportsScreen(
     LaunchedEffect(uiState.errorMessage) {
         uiState.errorMessage?.let {
             // Handle error - could show snackbar
-            viewModel.clearError()
+           // viewModel.clearError()
         }
     }
 

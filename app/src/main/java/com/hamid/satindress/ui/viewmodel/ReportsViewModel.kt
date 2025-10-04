@@ -30,7 +30,7 @@ class ReportsViewModel @Inject constructor(
         return profitCalculator.getBatchProfitSummary(batchId)
     }
 
-    suspend fun calculateProfitForCreatedSet(createdSetId: Long): com.hamid.satindress.data.ProfitCalculation? {
+    suspend fun calculateProfitForCreatedSet(createdSetId: Long): Any? {
         return try {
             profitCalculator.calculateProfitForCreatedSet(createdSetId)
         } catch (e: Exception) {
@@ -44,10 +44,12 @@ class ReportsViewModel @Inject constructor(
     fun clearError() {
         _uiState.value = _uiState.value.copy(errorMessage = null)
     }
-}
 
-data class ReportsUiState(
-    val isLoading: Boolean = false,
-    val errorMessage: String? = null
-)
+
+    data class ReportsUiState(
+        val isLoading: Boolean = false,
+        val errorMessage: String? = null
+    )
+
+}
 

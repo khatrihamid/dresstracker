@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
 package com.hamid.satindress.ui.screens
 
 import androidx.compose.foundation.layout.Column
@@ -9,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.hilt.navigation.compose.hiltViewModel
+
 import com.hamid.satindress.ui.viewmodel.PurchaseViewModel
 
 
